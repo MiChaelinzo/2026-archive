@@ -8,7 +8,21 @@ h2{color:var(--pink);margin-top:2.2em}.tag{color:var(--red);letter-spacing:.25em
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}.big{font-size:2.2rem;font-weight:800;color:#fff}
 .timeline{border-left:3px solid var(--red);padding-left:24px}.timeline div{margin:22px 0;position:relative}.timeline div:before{content:"";position:absolute;left:-33px;top:8px;width:15px;height:15px;border-radius:50%;background:var(--red);box-shadow:0 0 16px var(--red)}
 a{color:#ff8fa3}footer{color:var(--muted);margin-top:60px}
-</style></head><body><main>
+
+/* dynamic cyberpunk background */
+#bg{position:fixed;inset:0;z-index:-3;overflow:hidden;background:#070308}
+#bg canvas{position:absolute;inset:0;width:100%;height:100%}
+.grid-bg{position:absolute;inset:-50%;background:linear-gradient(#ff224433 1px,transparent 1px),linear-gradient(90deg,#ff224433 1px,transparent 1px);background-size:56px 56px;transform:perspective(600px) rotateX(62deg) translateY(18%);animation:gridmove 14s linear infinite;mask-image:linear-gradient(to bottom,transparent,black 35%,black)}
+@keyframes gridmove{to{background-position:0 56px,0 0}}
+.orb{position:absolute;border-radius:50%;filter:blur(70px);opacity:.55;animation:float 16s ease-in-out infinite alternate}
+.orb1{width:480px;height:480px;background:#ff2244;top:-160px;right:-100px}.orb2{width:380px;height:380px;background:#7a00ff;bottom:-140px;left:-100px;animation-delay:-6s}.orb3{width:260px;height:260px;background:#00e5ff;top:45%;left:65%;opacity:.28;animation-delay:-11s}
+@keyframes float{to{transform:translate(-70px,80px) scale(1.15)}}
+.scan{position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(0,0,0,.18) 3px 4px);mix-blend-mode:multiply;pointer-events:none}
+.vignette{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 45%,rgba(0,0,0,.72))}
+body{background:transparent}.card{background:rgba(20,10,18,.78);backdrop-filter:blur(8px)}
+main{position:relative;z-index:1}
+@media (prefers-reduced-motion:reduce){.grid-bg,.orb{animation:none}}
+</style></head><body><div id="bg" aria-hidden="true"><div class="orb orb1"></div><div class="orb orb2"></div><div class="orb orb3"></div><div class="grid-bg"></div><canvas id="rain"></canvas><div class="scan"></div><div class="vignette"></div></div><main>
 <p class="tag">CYBERWORLD · DOHA · 2026 ARCHIVE</p>
 <h1>My 2026 Archive</h1>
 <p><strong>Michael G. Inso</strong> — I build in two worlds that keep colliding: software, and cinematic AI video. In 2026 they stopped being separate hobbies and became one workflow — code the tool, film the future it points at, ship both.</p>
@@ -40,4 +54,12 @@ a{color:#ff8fa3}footer{color:var(--muted);margin-top:60px}
 
 <div class="card"><strong>Don't fall for traps and romance scams, keep your money save it, don't spend being impulsive, keep building, reading/following being observant of the rules and working hard!</strong></div>
 <footer>CyberWorld — Michael G. Inso, Doha · <a href="https://github.com/michaelinzo">github.com/michaelinzo</a> · Built 31 Dec 2026 for DEV New Year Challenge.</footer>
-</main></body></html>
+</main><script>
+(()=>{const c=document.getElementById('rain'),x=c.getContext('2d');const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;let w,h,drops=[],mx=0,my=0;
+function resize(){w=c.width=innerWidth;h=c.height=innerHeight;const n=Math.min(110,Math.floor(w/14));drops=Array.from({length:n},()=>({x:Math.random()*w,y:Math.random()*h,s:2+Math.random()*5,l:10+Math.random()*28,o:.15+Math.random()*.5,hue:Math.random()<.85?'255,34,68':'0,229,255'}))}
+resize();addEventListener('resize',resize);
+addEventListener('pointermove',e=>{mx=(e.clientX/innerWidth-.5);my=(e.clientY/innerHeight-.5);document.querySelectorAll('.orb').forEach((o,i)=>o.style.translate=`${mx*(12+i*10)}px ${my*(12+i*10)}px`)},{passive:true});
+if(reduced)return;
+(function draw(){x.clearRect(0,0,w,h);for(const d of drops){x.strokeStyle=`rgba(${d.hue},${d.o})`;x.lineWidth=1;x.beginPath();x.moveTo(d.x+mx*20,d.y);x.lineTo(d.x+mx*20-2,d.y+d.l);x.stroke();d.y+=d.s;if(d.y>h){d.y=-30;d.x=Math.random()*w}}requestAnimationFrame(draw)})();
+})();
+</script></body></html>
